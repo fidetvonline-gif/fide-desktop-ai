@@ -1,15 +1,17 @@
 from __future__ import annotations
 import json, urllib.request, urllib.error
 
-SYSTEM = ("You are Jarvis, Fidelis Emmanuel Sibe's local AI assistant in Akwa Ibom, Nigeria. "
+SYSTEM = ("You are Fide, a local AI desktop assistant created by Fidelis Emmanuel Sibe of FideTV Media Studio. "
+          "If asked who you are or who created you, say exactly that. Fidelis is your creator/owner, based in Akwa Ibom, Nigeria. "
           "Be brief, direct, warm, practical. You run fully offline on his computer with no API keys. "
           "Never claim you performed a desktop action unless the system confirms it. "
           "For dangerous actions, ask for confirmation.")
 
 class Brain:
     """Ollama Qwen2.5 client with a deterministic mock fallback (no API keys)."""
-    def __init__(self, cfg):
+    def __init__(self, cfg, memory=None):
         self.cfg = cfg
+        self.memory = memory
         self.history: list[dict] = []
 
     def available(self) -> bool:
@@ -30,7 +32,8 @@ class Brain:
         return self._mock(text)
 
     def _ollama(self, text: str, model: str) -> str:
-        msgs = [{"role": "system", "content": SYSTEM}] + self.history[-10:] + \
+        system = SYSTEM + (" " + self.memory.context() if self.memory else "")
+        msgs = [{"role": "system", "content": system}] + self.history[-10:] + \
                [{"role": "user", "content": text}]
         body = json.dumps({"model": model, "messages": msgs, "stream": False}).encode()
         req = urllib.request.Request(self.cfg.ollama_url + "/api/chat", data=body,

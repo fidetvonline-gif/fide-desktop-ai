@@ -5,3 +5,6 @@ __pycache__/
 _jarvis_tts.wav
 screenshot-*.png
 config.json
+memory.json
+fide-actions.log
+.fide-stop

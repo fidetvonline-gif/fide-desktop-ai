@@ -14,7 +14,7 @@ def run_wake_loop(on_wake, cfg):
             "Wake word needs optional packages: pip install openwakeword sounddevice "
             f"(import failed: {e}). Use push-to-talk or the web UI instead.") from e
     model = Model(wakeword_models=[cfg.wake_model])
-    print(f"[Jarvis] Wake word armed: '{cfg.wake_model}'. Ctrl+C to stop.")
+    print(f"[Fide] Wake word armed: '{cfg.wake_model}'. Ctrl+C to stop.")
     with sd.InputStream(samplerate=16000, channels=1, dtype="int16") as stream:
         while True:
             audio, _ = stream.read(1280)

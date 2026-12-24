@@ -10,13 +10,23 @@ class Command:
 
 def parse(text: str, cfg) -> Command:
     t = " ".join(text.strip().lower().split()).strip(".!?")
-    t = re.sub(r"^(hey jarvis|jarvis)[, ]+", "", t)
-    if t in ("stop", "kill switch", "emergency stop", "stop jarvis"):
+    t = re.sub(r"^(hey fide|fide|hey jarvis|jarvis)[, ]+", "", t)
+    if t in ("stop", "kill switch", "emergency stop", "stop fide", "stop jarvis"):
         return Command("stop", {}, text)
     if t in ("resume", "start again", "release kill switch"):
         return Command("resume", {}, text)
     if t in ("help", "what can you do", "commands"):
         return Command("help", {}, text)
+    if re.search(r"\b(who are you|who created you|who made you|your creator|your name)\b", t):
+        return Command("identity", {}, text)
+    m = re.match(r"remember(?: that)? (.+)$", t)
+    if m:
+        return Command("remember", {"fact": m.group(1)}, text)
+    if t in ("what do you remember", "recall", "show memory", "your memory"):
+        return Command("recall", {}, text)
+    m = re.match(r"forget(?: that)? ?(.*)$", t)
+    if m:
+        return Command("forget", {"text": m.group(1).strip()}, text)
     if re.search(r"\b(what.*time|time is it|current time)\b", t):
         return Command("time", {}, text)
     if re.search(r"\b(what.*date|date today|today's date|what day)\b", t):

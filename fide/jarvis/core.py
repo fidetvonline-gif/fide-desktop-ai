@@ -3,12 +3,14 @@ from .brain import Brain
 from .commands import parse
 from .desktop import Desktop
 from .safety import Safety
+from .memory import Memory, IDENTITY
 
 class Jarvis:
     def __init__(self, cfg):
         self.cfg = cfg
         self.safety = Safety(cfg)
-        self.brain = Brain(cfg)
+        self.memory = Memory(getattr(cfg, "memory_path", "memory.json"))
+        self.brain = Brain(cfg, self.memory)
         self.desktop = Desktop(cfg, self.safety)
         self.pending = None  # Command awaiting confirmation
 
@@ -25,6 +27,14 @@ class Jarvis:
             return {"reply": "Cancelled. Nothing was done.", "state": "idle"}
 
         cmd = parse(text, self.cfg)
+        if cmd.action == "identity":
+            return {"reply": IDENTITY["description"] + " I run locally on your computer, and my memory stays in memory.json on your laptop.", "state": "speaking"}
+        if cmd.action == "remember":
+            return {"reply": self.memory.remember(cmd.params["fact"]), "state": "speaking"}
+        if cmd.action == "recall":
+            return {"reply": self.memory.recall(), "state": "speaking"}
+        if cmd.action == "forget":
+            return {"reply": self.memory.forget(cmd.params.get("text", "")), "state": "speaking"}
         if cmd.action == "stop":
             self.safety.engage_kill_switch()
             self.pending = None
@@ -54,6 +64,8 @@ class Jarvis:
         return {"reply": self.desktop.execute(cmd), "state": "speaking"}
 
     def status(self) -> dict:
-        return {"model": self.cfg.model, "ollama": self.brain.available(),
+        return {"name": "Fide", "creator": IDENTITY["creator"], "memory_path": str(self.memory.path), "memories": len(self.memory.data.get("facts", [])), "model": self.cfg.model, "ollama": self.brain.available(),
                 "killed": self.safety.killed(),
                 "pending": self.pending.action if self.pending else None}
+
+Fide = Jarvis  # rebranded name; Jarvis kept for compatibility

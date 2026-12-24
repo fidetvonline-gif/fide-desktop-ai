@@ -14,8 +14,9 @@ class Config:
     piper_voice: str = ""          # path to .onnx voice, optional
     wake_model: str = "hey_jarvis"
     require_confirmation: bool = True
-    log_path: str = "jarvis-actions.log"
-    kill_switch_path: str = ".jarvis-stop"
+    memory_path: str = "memory.json"
+    log_path: str = "fide-actions.log"
+    kill_switch_path: str = ".fide-stop"
     allowed_sites: dict = field(default_factory=lambda: {
         "fidetv": "https://fidetv.online", "fide tv": "https://fidetv.online",
         "youtube": "https://youtube.com", "google": "https://google.com",
@@ -33,12 +34,12 @@ class Config:
     @classmethod
     def load(cls, path: str | None = None) -> "Config":
         cfg = cls()
-        p = Path(path or os.environ.get("JARVIS_CONFIG", "config.json"))
+        p = Path(path or os.environ.get("FIDE_CONFIG", "config.json"))
         if p.exists():
             data = json.loads(p.read_text(encoding="utf-8"))
             for k, v in data.items():
                 if hasattr(cfg, k):
                     setattr(cfg, k, v)
-        cfg.model = os.environ.get("JARVIS_MODEL", cfg.model)
+        cfg.model = os.environ.get("FIDE_MODEL", cfg.model)
         cfg.ollama_url = os.environ.get("OLLAMA_URL", cfg.ollama_url)
         return cfg

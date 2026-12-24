@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>JARVIS — Fidelis</title>
+<title>FIDE — Fidelis</title>
 <style>
   body{margin:0;background:#02070d;color:#bfe9ff;font-family:Segoe UI,system-ui,sans-serif;
        display:flex;flex-direction:column;align-items:center;min-height:100vh}
@@ -19,7 +19,7 @@
 <h1>J A R V I S</h1><div id="status">connecting…</div>
 <canvas id="core" width="340" height="340"></canvas>
 <div id="log"></div>
-<form id="f"><input id="t" placeholder="Talk to Jarvis… try: open fidetv · what time is it · help" autocomplete="off">
+<form id="f"><input id="t" placeholder="Talk to Fide… try: open fidetv · what time is it · help" autocomplete="off">
 <button type="button" id="mic">🎙 Talk</button><button>Send</button></form>
 <script>
 let state="idle", amp=0.15;
@@ -51,17 +51,17 @@ async function send(text){
   add('me','Fidelis: '+text);state="thinking";
   const r=await(await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},
     body:JSON.stringify({text})})).json();
-  add('jarvis','Jarvis: '+r.reply);state=r.state||"speaking";speak(r.reply);refresh();
+  add('jarvis','Fide: '+r.reply);state=r.state||"speaking";speak(r.reply);refresh();
 }
 document.getElementById('f').onsubmit=e=>{e.preventDefault();
   const t=document.getElementById('t');if(t.value.trim())send(t.value.trim());t.value='';};
 document.getElementById('mic').onclick=()=>{
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!SR){add('jarvis','Jarvis: Browser mic not supported here — type instead, or use Python push-to-talk.');return;}
+  if(!SR){add('jarvis','Fide: Browser mic not supported here — type instead, or use Python push-to-talk.');return;}
   const rec=new SR();rec.lang='en-NG';state="listening";
   rec.onresult=e=>send(e.results[0][0].transcript);
   rec.onend=()=>{if(state==="listening")state="idle";};
   rec.start();
 };
-add('jarvis','Jarvis: Good day, Fidelis. Core online. Say help to see what I can do.');
+add('jarvis','Fide: Good day, Fidelis. Core online. Say help to see what I can do.');
 </script></body></html>

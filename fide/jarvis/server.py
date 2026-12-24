@@ -44,8 +44,8 @@ def make_server(jarvis):
 
 def serve(jarvis):
     srv = make_server(jarvis)
-    print(f"[Jarvis] Core online at http://{jarvis.cfg.host}:{jarvis.cfg.port}  (Ctrl+C to stop)")
+    print(f"[Fide] Core online at http://{jarvis.cfg.host}:{jarvis.cfg.port}  (Ctrl+C to stop)")
     try:
         srv.serve_forever()
     except KeyboardInterrupt:
-        print("\n[Jarvis] Shutting down.")
+        print("\n[Fide] Shutting down.")

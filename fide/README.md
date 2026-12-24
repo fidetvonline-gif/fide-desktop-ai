@@ -1,4 +1,6 @@
-# JARVIS v1 — Fidelis's local AI assistant
+# Fide v1 — Fidelis's local AI assistant
+
+**Fide** is a local AI desktop assistant created by **Fidelis Emmanuel Sibe** of **FideTV Media Studio**. Ask it "who created you?" and it will tell you.
 
 Talk to it, it talks back, glowing core, controls your desktop — **fully offline,
 open source, zero API keys**. Built from `../jarvis-research.md`.
@@ -17,13 +19,13 @@ open source, zero API keys**. Built from `../jarvis-research.md`.
    (ollama.com/download).
 2. Unzip, double-click **`install_windows.bat`** (creates venv, installs packages,
    pulls `qwen2.5:7b`; on 8GB RAM edit it to `qwen2.5:3b`).
-3. Double-click **`run_jarvis.bat`** → browser opens http://127.0.0.1:8765
+3. Double-click **`run_fide.bat`** → browser opens http://127.0.0.1:8765
 4. Type or press **🎙 Talk**. Try: `open fidetv` · `what time is it` ·
    `system info` · `open notepad` (asks confirmation) · `help` · `stop` (kill switch).
-5. Voice loop in terminal: `python run_jarvis.py --talk`
-   Wake word: `python run_jarvis.py --wake` · Text only: `--cli`
+5. Voice loop in terminal: `python run_fide.py --talk`
+   Wake word: `python run_fide.py --wake` · Text only: `--cli`
 
-No Ollama yet? Jarvis still runs in **mock mode** — deterministic commands work,
+No Ollama yet? Fide still runs in **mock mode** — deterministic commands work,
 chat tells you how to install the brain. Copy `config.example.json` to
 `config.json` to change model/port/allowlist.
 
@@ -34,7 +36,7 @@ chat tells you how to install the brain. Copy `config.example.json` to
   pyautogui failsafe: slam mouse to a screen corner to abort.
 - **Blocked always**: deleting/formatting, shutdown, payments, passwords/OTPs,
   raw shell/PowerShell — even if confirmed.
-- **Action log**: every desktop action appended to `jarvis-actions.log`.
+- **Action log**: every desktop action appended to `fide-actions.log`.
 - Server binds `127.0.0.1` only — not exposed to your network/internet.
 
 ## Piper voice (optional, nicer than SAPI)
@@ -47,5 +49,13 @@ Check the Piper fork license (MIT → GPL-3.0) before any commercial use.
 blocked actions, kill switch, mock brain.
 
 ## Roadmap
-SQLite memory · pywinauto app control · FideTV commands (site health, Pages) ·
+pywinauto app control · FideTV commands (site health, Pages) ·
 sentence-streamed TTS · PyInstaller single-file Windows build.
+
+## Memory (local, on your laptop)
+Fide's memory lives in **`memory.json`** in the app folder on your computer — not in
+the cloud and not on GitHub (it is git-ignored). It is loaded every run.
+- `remember that my favourite colour is green` — saves a fact
+- `what do you remember` — recalls saved facts
+- `forget green` / `forget everything` — deletes facts
+Saved facts are also given to the local model as context when it answers.

@@ -14,9 +14,9 @@ class Speech:
         if self.cfg.piper_voice and shutil.which("piper"):
             try:
                 subprocess.run(["piper", "--model", self.cfg.piper_voice,
-                                "--output_file", "_jarvis_tts.wav"],
+                                "--output_file", "_fide_tts.wav"],
                                input=text.encode(), check=True, timeout=60)
-                self._play("_jarvis_tts.wav")
+                self._play("_fide_tts.wav")
                 return "piper"
             except Exception:
                 pass
@@ -25,9 +25,9 @@ class Speech:
             import soundfile as sf  # type: ignore
             pipe = KPipeline(lang_code="a")
             for _, _, audio in pipe(text, voice="af_heart"):
-                sf.write("_jarvis_tts.wav", audio, 24000)
+                sf.write("_fide_tts.wav", audio, 24000)
                 break
-            self._play("_jarvis_tts.wav")
+            self._play("_fide_tts.wav")
             return "kokoro"
         except Exception:
             pass
@@ -37,7 +37,7 @@ class Speech:
             engine.say(text); engine.runAndWait()
             return "pyttsx3"
         except Exception:
-            print(f"[Jarvis] {text}")
+            print(f"[Fide] {text}")
             return "text"
 
     @staticmethod
@@ -64,7 +64,7 @@ class Speech:
         if self._whisper is None:
             self._whisper = WhisperModel(self.cfg.whisper_model, device="cpu", compute_type="int8")
         sr = 16000
-        print(f"[Jarvis] Listening {seconds:.0f}s…")
+        print(f"[Fide] Listening {seconds:.0f}s…")
         audio = sd.rec(int(seconds * sr), samplerate=sr, channels=1, dtype="float32")
         sd.wait()
         segments, _ = self._whisper.transcribe(audio.flatten(), language="en")
