@@ -1,0 +1,23 @@
+name: Unpack Fide
+"on":
+  push:
+    paths:
+      - '.github/workflows/unpack.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack and rebrand
+        run: |
+          unzip -o fide-v1.zip
+          rm -rf jarvis fide-v1.zip .github/workflows/unpack.yml
+          if [ -f fide/README.md ]; then cp fide/README.md README.md; else printf '# fide-desktop-ai\n\nFide desktop AI v1\n' > README.md; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git commit -m 'Replace Jarvis with Fide v1'
+          git push
