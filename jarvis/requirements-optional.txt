@@ -1,0 +1,10 @@
+# Optional voice + desktop layers (all local / open source, no API keys).
+# Install only what you want:  pip install -r requirements-optional.txt
+faster-whisper>=1.0      # ears (STT), MIT
+sounddevice>=0.4         # microphone capture
+pyttsx3>=2.90            # voice fallback via Windows SAPI
+pyautogui>=0.9.54        # keyboard/mouse/screenshot (confirmation-gated)
+pywinauto>=0.6.8; sys_platform == "win32"   # reliable Windows UI control (next phase)
+openwakeword>=0.6        # 'hey jarvis' wake word (models CC BY-NC-SA: personal use)
+# Piper TTS: pip install piper-tts  + download a voice .onnx (see README)
+# Kokoro TTS (Apache-2.0, nicer voice): pip install kokoro soundfile

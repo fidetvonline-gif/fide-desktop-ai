@@ -1,0 +1,1 @@
+{"fallback_model":"qwen2.5:3b","model":"qwen2.5:7b","ollama_url":"http://127.0.0.1:11434","piper_voice":"","port":8765,"require_confirmation":true,"whisper_model":"base.en"}

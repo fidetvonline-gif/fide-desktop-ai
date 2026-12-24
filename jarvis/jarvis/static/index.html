@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JARVIS — Fidelis</title>
+<style>
+  body{margin:0;background:#02070d;color:#bfe9ff;font-family:Segoe UI,system-ui,sans-serif;
+       display:flex;flex-direction:column;align-items:center;min-height:100vh}
+  h1{letter-spacing:.5em;font-weight:300;margin:28px 0 0;color:#7fdcff}
+  #status{opacity:.75;font-size:14px;margin:6px 0 10px}
+  canvas{display:block}
+  #log{width:min(720px,92vw);height:220px;overflow:auto;border:1px solid #12384d;
+       border-radius:12px;padding:12px;background:#04121e}
+  #log .me{color:#fff}#log .jarvis{color:#7fdcff}
+  form{width:min(720px,92vw);display:flex;gap:8px;margin:14px 0 30px}
+  input{flex:1;padding:12px;border-radius:10px;border:1px solid #1b4b66;background:#04121e;color:#fff}
+  button{padding:12px 18px;border-radius:10px;border:1px solid #2b7ea6;background:#07304a;color:#bfe9ff;cursor:pointer}
+  button:hover{background:#0a4466}
+</style></head><body>
+<h1>J A R V I S</h1><div id="status">connecting…</div>
+<canvas id="core" width="340" height="340"></canvas>
+<div id="log"></div>
+<form id="f"><input id="t" placeholder="Talk to Jarvis… try: open fidetv · what time is it · help" autocomplete="off">
+<button type="button" id="mic">🎙 Talk</button><button>Send</button></form>
+<script>
+let state="idle", amp=0.15;
+const ctx=document.getElementById('core').getContext('2d');
+function draw(ts){
+  const c=170, base=state==="speaking"?62:state==="thinking"?52:state==="listening"?58:46;
+  const r=base+Math.sin(ts/300)*(state==="idle"?4:12);
+  ctx.clearRect(0,0,340,340);
+  for(let i=0;i<3;i++){ctx.beginPath();ctx.arc(c,c,r+22+i*26,ts/900*(i%2? -1:1),ts/900*(i%2?-1:1)+4.2);
+    ctx.strokeStyle=`rgba(80,200,255,${0.75-i*0.2})`;ctx.lineWidth=3-i*0.6;ctx.stroke();}
+  const g=ctx.createRadialGradient(c,c,4,c,c,r);
+  g.addColorStop(0,"#eaf9ff");g.addColorStop(.35,"#54c8ff");g.addColorStop(1,"rgba(0,60,110,0.05)");
+  ctx.beginPath();ctx.arc(c,c,r,0,7);ctx.fillStyle=g;
+  ctx.shadowColor="#54c8ff";ctx.shadowBlur=state==="idle"?28:55;ctx.fill();ctx.shadowBlur=0;
+  requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+const log=document.getElementById('log');
+function add(cls,text){const d=document.createElement('div');d.className=cls;d.textContent=text;
+  log.appendChild(d);log.scrollTop=log.scrollHeight;}
+async function refresh(){try{const s=await(await fetch('/api/status')).json();
+  document.getElementById('status').textContent=
+   `model ${s.model} · brain ${s.ollama?'Ollama local':'mock (install Ollama)'} · kill switch ${s.killed?'ON':'off'}`;
+ }catch(e){document.getElementById('status').textContent='offline';}}
+refresh();setInterval(refresh,5000);
+function speak(text){try{const u=new SpeechSynthesisUtterance(text);u.rate=1.02;
+  u.onend=()=>state="idle";speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){state="idle";}}
+async function send(text){
+  add('me','Fidelis: '+text);state="thinking";
+  const r=await(await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({text})})).json();
+  add('jarvis','Jarvis: '+r.reply);state=r.state||"speaking";speak(r.reply);refresh();
+}
+document.getElementById('f').onsubmit=e=>{e.preventDefault();
+  const t=document.getElementById('t');if(t.value.trim())send(t.value.trim());t.value='';};
+document.getElementById('mic').onclick=()=>{
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){add('jarvis','Jarvis: Browser mic not supported here — type instead, or use Python push-to-talk.');return;}
+  const rec=new SR();rec.lang='en-NG';state="listening";
+  rec.onresult=e=>send(e.results[0][0].transcript);
+  rec.onend=()=>{if(state==="listening")state="idle";};
+  rec.start();
+};
+add('jarvis','Jarvis: Good day, Fidelis. Core online. Say help to see what I can do.');
+</script></body></html>

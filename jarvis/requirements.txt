@@ -1,0 +1,3 @@
+# Core Jarvis runs on the Python standard library alone — no API keys.
+# Optional but recommended for system info:
+psutil>=5.9

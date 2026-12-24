@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+*.log
+.jarvis-stop
+_jarvis_tts.wav
+screenshot-*.png
+config.json
